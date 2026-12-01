@@ -45,6 +45,10 @@ model packages (GFS, GEM, …) write large NetCDF/GRIB files there.
 
 ## 1. Install the OS
 
+On a **Proxmox VM**, the OS install can run unattended, with the settings
+of the SmartMet install guides: see [`proxmox/README.md`](proxmox/README.md)
+(kickstart for Rocky Linux 10). Otherwise install by hand:
+
 Boot the *minimal* ISO of one of:
 
 - AlmaLinux 10: <https://almalinux.org/get-almalinux/>

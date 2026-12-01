@@ -1,0 +1,40 @@
+# Unattended install of a SmartMet VM on Proxmox: Rocky Linux 10, minimal.
+#
+# This is a template. make-ks-iso.sh fills in the values between @...@ and
+# writes the result as ks.cfg onto a small ISO labelled OEMDRV, which the
+# Rocky Linux installer reads by itself. See README.md in this folder.
+#
+# The settings are those of the SmartMet install guides ("Creating the
+# virtual machines", Install Rocky Linux): automatic LVM partitioning on the
+# one disk, host name = the full name, a fixed address with gateway and DNS
+# on the first network card, optionally a second card (CEPH network) with an
+# address only, the time zone, a root password with SSH login allowed, and
+# Minimal Install. The SmartMet software is installed afterwards.
+#
+# WARNING: this erases the whole disk @DISK@ of the VM.
+
+text
+lang en_US.UTF-8
+keyboard @KEYBOARD@
+timezone @TIMEZONE@ --utc
+
+# First card (Proxmox net0): management / site LAN.
+network --device=@NIC1@ --bootproto=static --ip=@IP@ --netmask=@NETMASK@ --gateway=@GATEWAY@ --nameserver=@DNS@ --hostname=@FQDN@ --activate --onboot=yes
+# Second card (Proxmox net1), only when a second address is given: CEPH
+# network, address only, no gateway, no DNS.
+@SECOND_NETWORK@
+
+# The password is stored only as a SHA-512 hash.
+rootpw --iscrypted --allow-ssh @ROOT_HASH@
+@SSH_KEYS@
+
+ignoredisk --only-use=@DISK@
+clearpart --all --initlabel --drives=@DISK@
+autopart --type=lvm
+bootloader --boot-drive=@DISK@
+firstboot --disable
+reboot --eject
+
+%packages
+@^minimal-environment
+%end
